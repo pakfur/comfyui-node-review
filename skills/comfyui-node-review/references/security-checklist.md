@@ -59,7 +59,7 @@ For each handler: Does it take a path/filename from the request? Is it normalize
 | `PROC-*` | ffmpeg/git calls | `shell=True`? user input in args? `pip install`? |
 | `DESER-*` | Loading the pack's own bundled config | Is the file downloaded/user-supplied? `weights_only`? |
 | `OBF-*` | Embedded small icons as base64 data URIs; minified vendor JS | Decode a sample (in your head / with a safe decoder — never exec) and see what it is |
-| `SENS-*` | Reading `OPENAI_API_KEY` for the matching API | Which env vars / paths, and where do they go? |
+| `SENS-*` | A node reading its own provider's API-key variable to call that provider | Which env vars / paths, and where do they go? |
 | `PERS-*` | Rare — almost always serious | Read the code path completely |
 | `ROUTE-*` | Normal UI helper endpoints | Path traversal / exec / SSRF in the handler |
 | `DEP-*` | Git dependency on the author's own fork | Does the URL match the author? Is it needed? |

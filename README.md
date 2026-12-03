@@ -75,6 +75,9 @@ The scanner is a **triage tool**. Its findings are leads for review, not verdict
   - It parses Python with `ast` and scans JS, `requirements.txt` and `pyproject.toml` as text.
   - It **never imports, installs or executes** code from the pack it scans.
   - It makes **no network requests** and writes nothing except an optional `--out` report file.
+  - It **never reads environment variables or credentials**. Its source contains strings such as `os.environ`, `os.getenv`, `requests.post`, webhook hostnames and credential-store paths only as **patterns it looks for in the code being scanned**. They are matched against the parsed source of the target pack and never executed.
+- **`references/*.md`** are documentation. The URLs in them are links for the reader and are never fetched by the plugin.
+- **`tests/`** builds inert, malicious-looking fixture packs in a temporary folder so the scanner's detections can be regression-tested. The fixtures are parsed, never run, and contain no real credentials or live endpoints.
 - **The skill instructions** tell Claude to:
   - run the scanner;
   - read files in the target pack;

