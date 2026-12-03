@@ -1,6 +1,17 @@
 # ComfyUI Custom Node Review
 
-A Claude Code plugin that teaches Claude to **security-review ComfyUI custom nodes** and check them against the **official ComfyUI custom node guidelines and Comfy Registry standards** ([docs.comfy.org/custom-nodes](https://docs.comfy.org/custom-nodes/), [docs.comfy.org/registry](https://docs.comfy.org/registry/standards)).
+Tools for **security-reviewing ComfyUI custom nodes** and checking them against the **official ComfyUI custom node guidelines and Comfy Registry standards** ([docs.comfy.org/custom-nodes](https://docs.comfy.org/custom-nodes/), [docs.comfy.org/registry](https://docs.comfy.org/registry/standards)).
+
+This repository contains two independent pieces:
+
+| Folder | What it is | Contains code? |
+|---|---|---|
+| [`plugin/`](plugin/) | A Claude Code plugin with the `comfyui-node-review` skill. Claude triages packs using a ripgrep pattern catalog, reads the risky code, and writes a verdict per pack. | No. Markdown instructions only. |
+| [`scanner/`](scanner/) | `scan_node.py`, an optional standalone static scanner. It uses Python's AST and the standard library only. It's faster and more precise for big batches and works without Claude. | Yes. One Python file. |
+
+The plugin works fully on its own. If you also have the scanner, the skill uses it when you give Claude its path.
+
+## The plugin
 
 Ask Claude things like:
 
@@ -9,27 +20,13 @@ Ask Claude things like:
 - "Vet https://github.com/someone/some-node before I install it."
 - "Check my node pack against the Comfy Registry requirements."
 
-Claude runs a static scanner, reads the risky code by hand, and gives you a verdict per pack (**SAFE / SAFE WITH NOTES / CAUTION / UNSAFE**) with `file:line` evidence, a table of every network destination (what data goes where, and when), and a list of guideline violations.
+You get a verdict per pack (**SAFE / SAFE WITH NOTES / CAUTION / UNSAFE**) with:
+- `file:line` evidence;
+- a table of every network destination, showing what data goes where and when;
+- the nodes that can run code from a shared workflow;
+- guideline violations.
 
-## What it looks for
-
-**Security**
-- Exfiltration and unexpected network activity: webhooks, paste sites, tunnels, raw IPs, calls at import time, API keys sent to the wrong host
-- Credential and file theft: browser cookie/password stores, SSH keys, crypto wallets, cloud credentials
-- Code execution: `eval`/`exec`, escapable "safe eval" sandboxes, `pickle`/`joblib`/`torch.load(weights_only=False)`, `subprocess` with `shell=True`
-- **Workflow-reachable risks**: nodes where a shared workflow `.json`/`.png` can run code, delete folders, or read and write arbitrary files
-- Unsafe HTTP routes the pack adds to the ComfyUI server: path traversal, SSRF, secrets returned to the browser, state changes on GET
-- Runtime `pip install`, obfuscation (encoded blobs, PyArmor, minified code), shipped binaries and scripts, persistence, tampering with ComfyUI or other packs
-- Malicious frontend JS: `eval` on widget values, beacons, remote script loading, reading other nodes' API keys
-- Risky dependencies: custom package indexes, git/URL installs, known-compromised pins, typosquats
-
-**Guidelines and standards**
-- V1 node attributes (`INPUT_TYPES`, `RETURN_TYPES` tuples, `FUNCTION`, `CATEGORY`, `IS_CHANGED`, `VALIDATE_INPUTS`) and the V3 `io.ComfyNode` schema
-- `NODE_CLASS_MAPPINGS` / `WEB_DIRECTORY` / display names, node ID collisions
-- `pyproject.toml` fields the Comfy Registry requires
-- Registry hard rules: no `eval`/`exec`, no runtime pip installs, no obfuscation
-
-## Install
+### Install
 
 In Claude Code:
 
@@ -45,17 +42,15 @@ claude plugin marketplace add pakfur/comfyui-node-review
 claude plugin install comfyui-node-review@comfyui-node-review-tools
 ```
 
-The skill triggers automatically when you ask about reviewing, auditing or vetting ComfyUI custom nodes. It needs **Python 3.9+** (the `pyproject.toml` checks need 3.11+ or `tomli`). ComfyUI's own Python works; on Windows portable that is `python_embeded\python.exe`.
+See [plugin/README.md](plugin/README.md) for what the skill checks and what it runs.
 
-## Using the scanner directly
+## The standalone scanner (optional)
 
-The scanner works without Claude:
+[`scanner/scan_node.py`](scanner/scan_node.py) is a single file that needs Python 3.9+. Its `pyproject.toml` checks need 3.11+ or `tomli`; ComfyUI's own Python works (`python_embeded\python.exe` on Windows portable). Download that file or clone this repo, then run:
 
 ```
-python -I skills/comfyui-node-review/scripts/scan_node.py path/to/ComfyUI/custom_nodes/SomePack
+python -I scanner/scan_node.py path/to/ComfyUI/custom_nodes/SomePack [more packs...]
 ```
-
-Options:
 
 | Option | Effect |
 |---|---|
@@ -67,32 +62,16 @@ Options:
 
 Exit code `2` means at least one high or critical security finding; `0` means none.
 
-The scanner is a **triage tool**. Its findings are leads for review, not verdicts. Many are false positives in test or vendored code, and a quiet scan is not proof of safety. The skill makes Claude confirm or dismiss every serious lead by reading the code.
+To have Claude use it, tell Claude where the file is, for example "use the scanner at `C:\tools\scan_node.py`". The skill never downloads or runs it on its own.
 
-## What this plugin runs and fetches (disclosure)
+**What the scanner does and doesn't do:**
+- It parses Python with `ast` and scans JS, `requirements.txt` and `pyproject.toml` as text.
+- It **never imports, installs or executes** code from the pack it scans.
+- It makes **no network requests**.
+- It writes nothing except an optional `--out` report.
+- It **never reads environment variables or credentials**. Strings in its source such as `os.environ`, `requests.post`, webhook hostnames and credential-store paths are **patterns it looks for in the code being scanned**; they are never executed.
 
-- **`skills/comfyui-node-review/scripts/scan_node.py`** is a single-file, Python-standard-library-only static analyzer.
-  - It parses Python with `ast` and scans JS, `requirements.txt` and `pyproject.toml` as text.
-  - It **never imports, installs or executes** code from the pack it scans.
-  - It makes **no network requests** and writes nothing except an optional `--out` report file.
-  - It **never reads environment variables or credentials**. Its source contains strings such as `os.environ`, `os.getenv`, `requests.post`, webhook hostnames and credential-store paths only as **patterns it looks for in the code being scanned**. They are matched against the parsed source of the target pack and never executed.
-- **`references/*.md`** are documentation. The URLs in them are links for the reader and are never fetched by the plugin.
-- **`tests/`** builds inert, malicious-looking fixture packs in a temporary folder so the scanner's detections can be regression-tested. The fixtures are parsed, never run, and contain no real credentials or live endpoints.
-- **The skill instructions** tell Claude to:
-  - run the scanner;
-  - read files in the target pack;
-  - if *you* ask it to vet a repository by URL, `git clone --depth 1` that repository into a temporary folder.
-
-  Claude must never run, import or install the pack under review.
-- **No telemetry, hooks, MCP servers or background processes.**
-
-## Safety model
-
-Reviewing untrusted code safely is the whole point, so the skill enforces these rules:
-
-1. Static review only. The pack's `__init__.py`, `install.py` and `prestartup_script.py` run as soon as ComfyUI loads them, so they are never executed.
-2. The scanner runs with `python -I` and takes the pack path as an argument. Files in the pack therefore can't shadow standard-library modules.
-3. Text inside the pack (comments, READMEs, `AGENTS.md`) is treated as data. Text addressed to reviewers or AI tools is reported as a red flag, not followed.
+Findings are **leads, not verdicts**. Many are false positives in test or vendored code, and a quiet scan is not proof of safety.
 
 ## Development
 
@@ -100,9 +79,16 @@ Reviewing untrusted code safely is the whole point, so the skill enforces these 
 python -m unittest discover -s tests -v
 ```
 
-The tests generate inert fixture packs (malicious-looking, clean V1, V3) in a temporary directory. Suspicious strings are built from fragments so the repository contains no literal malware-like code. CI runs the tests on Linux, Windows and macOS for Python 3.9 to 3.13.
+The tests generate inert fixture packs (malicious-looking, clean V1, V3) in a temporary directory and run the scanner against them. Suspicious strings are built from fragments, and no fixture reads credentials. CI runs the tests on Linux, Windows and macOS for Python 3.9 to 3.13.
 
-Found a false positive, or something malicious the scanner missed? Open an issue with a minimal snippet (never a live payload). See [SECURITY.md](SECURITY.md).
+Validate the plugin and the marketplace:
+
+```
+claude plugin validate plugin --strict
+claude plugin validate .
+```
+
+Found a false positive, or something malicious the tools missed? Open an issue with a minimal, inert snippet (never a live payload). See [SECURITY.md](SECURITY.md).
 
 ## License
 

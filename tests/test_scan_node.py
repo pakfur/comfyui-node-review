@@ -19,7 +19,7 @@ import textwrap
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPT = os.path.join(ROOT, "skills", "comfyui-node-review", "scripts", "scan_node.py")
+SCRIPT = os.path.join(ROOT, "scanner", "scan_node.py")
 sys.path.insert(0, os.path.dirname(SCRIPT))
 import scan_node  # noqa: E402
 

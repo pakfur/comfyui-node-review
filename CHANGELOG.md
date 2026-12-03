@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 — 2026-12-02
+
+Split the repository so the plugin itself contains no executable code. This is needed for Claude plugin directory submission from unverified publishers.
+
+- The plugin moved to `plugin/`, and the marketplace entry now points at `./plugin`. Install commands are unchanged.
+- The scanner moved to `scanner/scan_node.py` as an optional standalone tool, outside the plugin.
+- New `references/scan-patterns.md`: a ripgrep pattern catalog covering every scanner rule family. The skill uses it for triage with Claude's own search tools.
+- SKILL.md updates:
+  - Pattern triage is the default.
+  - The scanner is used only when the user already has it.
+  - Claude never downloads and runs the scanner itself.
+- Added `plugin/README.md` with a full disclosure of what the plugin contains, runs and fetches.
+
 ## 1.0.1 — 2026-12-02
 
 - Test fixture no longer models reading a credential from the environment; its inert webhook call now sends a constant.
