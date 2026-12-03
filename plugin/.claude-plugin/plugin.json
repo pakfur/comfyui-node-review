@@ -1,7 +1,7 @@
 {
   "name": "comfyui-node-review",
   "displayName": "ComfyUI Custom Node Review",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Static security and guideline review of ComfyUI custom nodes: finds exfiltration, unexpected network calls, workflow-reachable code execution, unsafe routes, runtime pip installs and Comfy Registry rule violations.",
   "author": {
     "name": "John Kline",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-02
+
+- The skill finds the optional scanner from the `COMFYUI_NODE_REVIEW_SCANNER` environment variable, after any path the user gives and before the working folder. It says which scanner path it uses.
+- READMEs now describe installing from a local clone (local marketplace), pointing the skill at the clone's scanner, and updating and uninstalling. The plugin is not yet listed in the Claude plugin directory.
+
 ## 1.1.0 — 2026-12-02
 
 Split the repository so the plugin itself contains no executable code. This is needed for Claude plugin directory submission from unverified publishers.

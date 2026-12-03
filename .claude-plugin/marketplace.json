@@ -10,7 +10,7 @@
       "name": "comfyui-node-review",
       "source": "./plugin",
       "description": "Static security and guideline review of ComfyUI custom nodes",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "security",
       "tags": ["comfyui", "security", "code-review"]
     }

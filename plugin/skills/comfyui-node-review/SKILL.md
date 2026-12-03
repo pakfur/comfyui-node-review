@@ -39,7 +39,12 @@ Then collect leads. Use one of two methods.
 
 **A. Pattern searches (default).** Work through `references/scan-patterns.md` with the Grep and Glob tools against the pack directory. It lists ripgrep patterns for every risk category, with a starting severity and triage notes. For bulk reviews, run the High/Critical patterns across all packs first and deep-read only the packs that hit.
 
-**B. Optional standalone scanner (faster, more precise).** The project repository (github.com/pakfur/comfyui-node-review) also ships `scanner/scan_node.py`. It is a stdlib-only AST scanner, kept outside this plugin, that users can download themselves. Use it **only if the user already has it**: they give you its path, or it exists in their working folder.
+**B. Optional standalone scanner (faster, more precise).** The project repository (github.com/pakfur/comfyui-node-review) also ships `scanner/scan_node.py`. It is a stdlib-only AST scanner, kept outside this plugin, that users get by cloning the repository. Use it **only if the user already has it**. Look for it in this order and use the first one that exists:
+  1. A path the user gives in the conversation.
+  2. The `COMFYUI_NODE_REVIEW_SCANNER` environment variable, which users set to the full path of `scan_node.py` in their clone. Read only this one variable: `echo "$COMFYUI_NODE_REVIEW_SCANNER"` in Bash, or `$env:COMFYUI_NODE_REVIEW_SCANNER` in PowerShell. Check that the file exists before using it.
+  3. `scan_node.py` or `scanner/scan_node.py` in the user's working folder.
+
+  Tell the user which scanner path you are using. If the variable is set but the file is missing, say so and fall back to method A.
 - Run it with any Python 3.9+, for example ComfyUI's own (`python_embeded\python.exe` on Windows portable) or `python3`:
   ```
   <python> -I "<path>/scan_node.py" "<path/to/custom_nodes/pack>" [more packs...]

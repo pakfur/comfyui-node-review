@@ -13,18 +13,15 @@ Claude builds an inventory of each pack and triages it with a catalog of search 
 
 ## Install
 
-In Claude Code 2.1.275 or later:
+Install from a local clone of the project repository:
 
 ```
-/plugin install comfyui-node-review --marketplace pakfur/comfyui-node-review
+git clone https://github.com/pakfur/comfyui-node-review.git
+claude plugin marketplace add /absolute/path/to/comfyui-node-review
+claude plugin install comfyui-node-review@comfyui-node-review-tools
 ```
 
-On older versions:
-
-```
-/plugin marketplace add pakfur/comfyui-node-review
-/plugin install comfyui-node-review@comfyui-node-review-tools
-```
+To have the skill use the optional scanner from your clone, set `COMFYUI_NODE_REVIEW_SCANNER` to the full path of `scanner/scan_node.py`, for example in the `env` block of `~/.claude/settings.json`. The [project README](https://github.com/pakfur/comfyui-node-review#install-from-a-local-clone) has the full steps, plus update and uninstall.
 
 ## What it checks
 
@@ -64,7 +61,7 @@ On older versions:
 - **Patterns in the reference documents** look like secret access and network calls, for example `os.environ`, webhook hosts and credential-store paths. They describe what to **search for in the code under review**. The plugin never reads your environment or credentials.
 - **No telemetry, and no data sent anywhere.**
 
-An optional standalone scanner (`scanner/scan_node.py`, Python) lives in the [project repository](https://github.com/pakfur/comfyui-node-review), outside this plugin. Claude uses it only if you already have it and tell Claude where it is.
+An optional standalone scanner (`scanner/scan_node.py`, Python) lives in the [project repository](https://github.com/pakfur/comfyui-node-review), outside this plugin. Claude uses it only if you already have it and either tell Claude where it is or set `COMFYUI_NODE_REVIEW_SCANNER` to its path. That variable is the only one the skill reads.
 
 ## Safety model
 

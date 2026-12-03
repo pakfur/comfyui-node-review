@@ -9,7 +9,7 @@ This repository contains two independent pieces:
 | [`plugin/`](plugin/) | A Claude Code plugin with the `comfyui-node-review` skill. Claude triages packs using a ripgrep pattern catalog, reads the risky code, and writes a verdict per pack. | No. Markdown instructions only. |
 | [`scanner/`](scanner/) | `scan_node.py`, an optional standalone static scanner. It uses Python's AST and the standard library only. It's faster and more precise for big batches and works without Claude. | Yes. One Python file. |
 
-The plugin works fully on its own. If you also have the scanner, the skill uses it when you give Claude its path.
+The plugin works fully on its own. If you set `COMFYUI_NODE_REVIEW_SCANNER` to the scanner in your clone (see [Install](#install-from-a-local-clone)), or give Claude its path, the skill uses the scanner as well.
 
 ## The plugin
 
@@ -26,21 +26,81 @@ You get a verdict per pack (**SAFE / SAFE WITH NOTES / CAUTION / UNSAFE**) with:
 - the nodes that can run code from a shared workflow;
 - guideline violations.
 
-### Install
+### Install from a local clone
 
-In Claude Code:
+The plugin is not in the Claude plugin directory yet. Install it from a clone of this repository. The clone is a local marketplace, and Claude Code loads the plugin directly from it.
 
-```
-/plugin marketplace add pakfur/comfyui-node-review
-/plugin install comfyui-node-review@comfyui-node-review-tools
-```
-
-Or from a shell:
+**1. Clone the repository** somewhere permanent. Don't delete or move the clone later, because Claude Code reads the plugin from it.
 
 ```
-claude plugin marketplace add pakfur/comfyui-node-review
+git clone https://github.com/pakfur/comfyui-node-review.git
+cd comfyui-node-review
+```
+
+**2. Add the clone as a marketplace and install the plugin.** Use the absolute path to your clone:
+
+```
+claude plugin marketplace add /absolute/path/to/comfyui-node-review
 claude plugin install comfyui-node-review@comfyui-node-review-tools
 ```
+
+On Windows, for example: `claude plugin marketplace add C:\Users\you\src\comfyui-node-review`. You can also run the same two commands inside Claude Code as `/plugin marketplace add …` and `/plugin install …`.
+
+**3. Point the skill at the scanner in your clone** (optional, recommended for big batches). The skill looks for the `COMFYUI_NODE_REVIEW_SCANNER` environment variable, which holds the full path to `scanner/scan_node.py`. The simplest place to set it is the `env` block of your Claude Code user settings, `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` on Windows). Merge it with any settings already there:
+
+```json
+{
+  "env": {
+    "COMFYUI_NODE_REVIEW_SCANNER": "/absolute/path/to/comfyui-node-review/scanner/scan_node.py"
+  }
+}
+```
+
+On Windows, use forward slashes or doubled backslashes in JSON, for example `"C:/Users/you/src/comfyui-node-review/scanner/scan_node.py"`.
+
+You can set it as an ordinary environment variable instead. Open a new terminal afterwards so Claude Code sees it:
+
+```powershell
+[Environment]::SetEnvironmentVariable("COMFYUI_NODE_REVIEW_SCANNER", "C:\Users\you\src\comfyui-node-review\scanner\scan_node.py", "User")
+```
+
+```bash
+echo 'export COMFYUI_NODE_REVIEW_SCANNER="$HOME/src/comfyui-node-review/scanner/scan_node.py"' >> ~/.bashrc
+```
+
+Without the variable, the skill falls back to its pattern searches, unless you give Claude the scanner's path in the conversation.
+
+**4. Restart Claude Code and check the setup.**
+
+- Run `/plugin` and confirm `comfyui-node-review` is installed and enabled.
+- Check that the scanner runs (ComfyUI portable users can use `python_embeded\python.exe`):
+
+  ```
+  python -I "$COMFYUI_NODE_REVIEW_SCANNER" --version
+  ```
+
+  In PowerShell, use `python -I $env:COMFYUI_NODE_REVIEW_SCANNER --version`.
+- Ask Claude: *"Which comfyui-node-review scanner would you use?"* It should name the path from your variable.
+
+### Update
+
+```
+cd /absolute/path/to/comfyui-node-review
+git pull
+claude plugin marketplace update comfyui-node-review-tools
+claude plugin update comfyui-node-review
+```
+
+Then restart Claude Code. The scanner needs no reinstall; `git pull` updates it in place.
+
+### Uninstall
+
+```
+claude plugin uninstall comfyui-node-review
+claude plugin marketplace remove comfyui-node-review-tools
+```
+
+Remove `COMFYUI_NODE_REVIEW_SCANNER` from your settings or environment, then delete the clone.
 
 See [plugin/README.md](plugin/README.md) for what the skill checks and what it runs.
 
@@ -62,7 +122,7 @@ python -I scanner/scan_node.py path/to/ComfyUI/custom_nodes/SomePack [more packs
 
 Exit code `2` means at least one high or critical security finding; `0` means none.
 
-To have Claude use it, tell Claude where the file is, for example "use the scanner at `C:\tools\scan_node.py`". The skill never downloads or runs it on its own.
+To have Claude use it, set `COMFYUI_NODE_REVIEW_SCANNER` (install step 3), or tell Claude where the file is, for example "use the scanner at `C:\tools\scan_node.py`". The skill reads only that one variable, and it never downloads the scanner.
 
 **What the scanner does and doesn't do:**
 - It parses Python with `ast` and scans JS, `requirements.txt` and `pyproject.toml` as text.

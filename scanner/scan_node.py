@@ -38,7 +38,7 @@ except ImportError:  # pragma: no cover
     except ImportError:
         tomllib = None
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 SEVERITIES = ["info", "low", "medium", "high", "critical"]
 SEV_RANK = {s: i for i, s in enumerate(SEVERITIES)}
