@@ -1,0 +1,14 @@
+{
+  "name": "comfyui-node-review",
+  "displayName": "ComfyUI Custom Node Review",
+  "version": "1.0.0",
+  "description": "Static security and guideline review of ComfyUI custom nodes: finds exfiltration, unexpected network calls, workflow-reachable code execution, unsafe routes, runtime pip installs and Comfy Registry rule violations.",
+  "author": {
+    "name": "John Kline",
+    "url": "https://github.com/pakfur"
+  },
+  "homepage": "https://github.com/pakfur/comfyui-node-review",
+  "repository": "https://github.com/pakfur/comfyui-node-review",
+  "license": "MIT",
+  "keywords": ["comfyui", "custom-nodes", "security", "code-review", "static-analysis", "comfy-registry"]
+}

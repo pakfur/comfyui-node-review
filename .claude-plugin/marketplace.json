@@ -1,0 +1,18 @@
+{
+  "name": "comfyui-node-review-tools",
+  "description": "Security review tooling for ComfyUI custom nodes",
+  "owner": {
+    "name": "John Kline",
+    "url": "https://github.com/pakfur"
+  },
+  "plugins": [
+    {
+      "name": "comfyui-node-review",
+      "source": "./",
+      "description": "Static security and guideline review of ComfyUI custom nodes",
+      "version": "1.0.0",
+      "category": "security",
+      "tags": ["comfyui", "security", "code-review"]
+    }
+  ]
+}
